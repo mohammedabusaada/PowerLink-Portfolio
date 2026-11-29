@@ -1,87 +1,109 @@
-# PowerLink ⚡
-### Intelligent Energy Management & Analytics System
+# PowerLink
 
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android)](https://www.android.com/)
-[![Language](https://img.shields.io/badge/Language-Java-007396?style=flat&logo=java)](https://www.java.com/)
-[![Backend](https://img.shields.io/badge/Backend-Firebase-FFCA28?style=flat&logo=firebase)](https://firebase.google.com/)
-[![License](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
+**An operational management system for private electricity distributors: web dashboards, two Android applications, and a shared Firebase backend.**
 
-> **Digitizing Private Energy Grids in Gaza: An Offline-First, Data-Driven Solution.**
+PowerLink connects subscriber management, field meter readings, billing, payments, reconciliation and accounting across the people who run an electricity distribution business. It is the current product of **UtiliSys**, the independent umbrella brand I founded.
 
-## 📌 Executive Summary
-**PowerLink** is a specialized IoT-enabling software solution designed to address a critical infrastructure challenge in Gaza: the management of private electricity generation networks. In an environment characterized by frequent power outages and unstable internet connectivity, PowerLink transforms fragmented, error-prone paper records into a unified, analytics-ready data infrastructure.
+I independently designed, developed and maintain the system, handle technical support, and work with operational users to turn requirements into software improvements. PowerLink is used by **one electricity distributor serving approximately 500 subscribers**, as reported by me.
 
-The system automates the entire lifecycle of energy distribution—from optical meter reading using **Computer Vision** to automated financial settlements and cloud synchronization, ensuring **zero data loss** and **99% reading accuracy**.
+[Public product overview](https://utilisys.app/) · [Architecture case study](ARCHITECTURE.md) · [GitHub](https://github.com/mohammedabusaada) · [LinkedIn](https://www.linkedin.com/in/mohammedabusaada/)
 
-## 🚀 Key Features
+This repository is a portfolio showcase; the full production application source is not published here. The [authenticated product entry point](https://powerlink.utilisys.app/) requires an account. Recruiters can use the public overview and this case study without signing in.
 
-### 🔌 Smart Data Acquisition (Edge Layer)
-* **OCR Meter Scanning:** Utilizes Google ML Kit to convert unstructured analog meter imagery into validated numeric integers.
-* **Stabilization Algorithm:** A custom logic that filters motion blur and requires **3 consecutive matching frames** before accepting a reading, eliminating manual entry errors.
-* **Noise Reduction:** Advanced Regex pattern matching to extract valid data from visual noise.
+## The problem
 
-### 🛠 Robust Offline Architecture
-* **Offline-First Design:** Built on the **Room Persistence Library (SQLite)** to guarantee full functionality without internet access.
-* **Background Synchronization:** Implements a custom `UploadWorker` (via Android WorkManager) that queues encrypted transactions and syncs them to the cloud automatically once connectivity is restored.
-* **Conflict Resolution:** Ensures temporal consistency between local edge storage and the cloud database.
+An electricity distributor needs more than a meter-reading tool. Field staff collect readings and cash; subscribers submit payment evidence; managers review transactions and close billing periods; accountants need records that explain the resulting balances. Connectivity interruptions, corrections and changing prices make the handoffs between these roles important.
 
-### 📊 Financial Intelligence
-* **Automated Settlements:** Batch processing engine handles hundreds of subscriber transactions simultaneously to ensure atomic consistency.
-* **Real-time Analytics:** A dynamic dashboard visualizing revenue, diesel costs, debts (e.g., tracking ₪1616 in debts), and net profit forecasting.
-* **Risk Management:** Automated identification of high-risk subscriber accounts based on payment history patterns.
+PowerLink connects those workflows while keeping their responsibilities distinct: recording a reading does not send an invoice, submitting a transfer notice does not approve a payment, and collecting cash does not mean that cash has reached the company treasury.
 
-### 📄 Reporting & Transparency
-* **PDF Generation:** Generates Arabic-localized financial reports and QR codes using the `iText` library.
-* **SMS Integration:** Sends silent SMS invoices to subscribers upon data synchronization.
+## The product surfaces
 
----
+| Component | Users and responsibilities | Implementation |
+| --- | --- | --- |
+| **Company web dashboard** | Owners, managers and authorized staff: subscribers, billing cycles, invoice outbox, payment review, cash reconciliation, expenses, accounting books, reports, settings and exports | Vanilla JavaScript ES modules, HTML/CSS, Bootstrap |
+| **Employee Android app** | Field staff: meter capture, subscriber lookup, field rounds, cash collection, maintenance and supported offline operations | Java, AndroidX, Room, WorkManager, CameraX, ML Kit |
+| **Subscriber Android app — Bawabati** | Subscribers: bills and meter evidence, balances, payment history, transfer submissions, maintenance conversations and notifications | Kotlin, Jetpack Compose, ViewModel, coroutines, Firebase Cloud Messaging |
+| **Subscriber web portal** | Browser access to subscriber-facing workflows using the same backend API family as the subscriber app | Vanilla JavaScript ES modules, HTML/CSS, browser caching |
+| **Internal HQ web console** | UtiliSys administration: company onboarding, subscription capacity, support access, enquiries and service receipts | Vanilla JavaScript, Bootstrap, Firebase |
+| **Shared backend** | Authorization, billing, financial mutations, operational records, notifications and lifecycle jobs | JavaScript / Node.js, Cloud Functions, Firestore, Authentication and Storage |
 
-## 📸 Project Visuals
+The **UtiliSys landing page** is a separate public introduction to PowerLink. It is not the authenticated web dashboard or the subscriber portal.
 
-| **Executive Dashboard** | **Smart OCR Scanner** | **Financial Analytics** |
-|:---:|:---:|:---:|
-| <img src="screenshots/dashboard.jpeg" width="250" /> | <img src="screenshots/ocr_scanner.jpeg" width="250" /> | <img src="screenshots/analytics.jpeg" width="250" /> |
-| *Real-time financial oversight* | *ML-powered meter reading* | *Weekly profit trends* |
+## System architecture
 
-| **Subscribers Management** | **Complex Settlements** | **Risk Management** |
-|:---:|:---:|:---:|
-| <img src="screenshots/subscribers_list.jpeg" width="250" /> | <img src="screenshots/financial_settlement.jpeg" width="250" /> | <img src="screenshots/risk_management.jpeg" width="250" /> |
-| *Unified subscriber profiles* | *Atomic financial calculations* | *Debt tracking & alerts* |
+```mermaid
+flowchart TB
+    Public[UtiliSys public landing page] -->|Demo enquiries| Backend
+    Admin[Company web dashboard] -->|Privileged operations| Backend
+    HQ[Internal HQ console] -->|Platform administration| Backend
+    Employee[Employee Android app] -->|Queued field uploads and operations| Backend
+    Subscriber[Subscriber Android app] -->|Subscriber callables| Backend
+    Portal[Subscriber web portal] -->|Subscriber callables| Backend
+    Backend[Cloud Functions: validation and domain workflows] --> DB[(Cloud Firestore)]
+    Admin -->|Rule-governed data access| DB
+    HQ -->|Rule-governed data access| DB
+    Employee -->|Rule-governed readings and data access| DB
+    DB -->|Reading and operational triggers| Backend
+    Backend --> Delivery[FCM / in-app inbox / configured SMS provider]
+    Storage[Cloud Storage: meter images, payment evidence and exports]
+    Backend --- Storage
+    Auth[Firebase Authentication] --- Backend
+```
 
----
+This diagram summarizes responsibilities. Clients also use Authentication and authorized Storage uploads; subscriber clients obtain business records through callable APIs rather than unrestricted Firestore access. Firestore rules and backend checks enforce access boundaries. [Read the detailed architecture and workflow map.](ARCHITECTURE.md)
 
-## 🏗 Technical Architecture
+## Engineering work
 
-The system operates as a complete **ETL (Extract, Transform, Load)** pipeline:
+**A substantial web application.** The company dashboard implements separate screens for subscriber operations, cycle pricing and close, invoice dispatch, transfer review, cash handover, expenses and double-entry books. Shared ES modules handle authentication, sessions, permissions, locale formatting and interface behavior. Chart.js supports reporting; Excel import/export and printable records support existing business processes.
 
-1.  **Ingestion (Edge):** Android App captures visual data -> Transforms to Structured Data via OCR.
-2.  **Processing (Local):** Data is validated and stored locally in **Room DB**.
-3.  **Synchronization:** **WorkManager** orchestrates reliable transmission to the cloud.
-4.  **Storage (Cloud):** **Google Cloud Firestore** (NoSQL) for scalable, real-time data storage.
-5.  **Presentation:** Android Dashboard + Web Portal for Business Intelligence.
+**Offline field operations.** The employee app uses Room for scoped subscriber caches and pending operations, with WorkManager workers for readings, corrections, meter replacements and disconnections. Upload handling distinguishes transient failures, obsolete records and records requiring review. Paginated cache refresh removes stale rows only after a successful refresh. This supports specific field workflows, not offline operation of every product feature.
 
-## 🛠 Tech Stack
+**Reading evidence and billing lifecycle.** CameraX and ML Kit propose meter-reading values for operator confirmation. Backend processing applies billing rules and produces invoice-outbox records separately from dispatch. Cycle-specific tariffs and rounding rules preserve the context used to calculate a bill. Meter-replacement and stale-cycle handling address delayed field uploads.
 
-* **Language:** Java (Android Native)
-* **Architecture:** MVVM (Model-View-ViewModel) with Repository Pattern
-* **Local Database:** Room Persistence Library (SQLite)
-* **Cloud Backend:** Firebase (Firestore, Auth, Hosting)
-* **AI/Computer Vision:** Google ML Kit (Text Recognition v2)
-* **Background Tasks:** Android WorkManager
-* **Visualization:** MPAndroidChart
-* **Reporting:** iText PDF Library (Custom Arabic Font Support)
+**Payments with distinct approval and custody states.** Subscribers upload transfer evidence from the portal or Android app. An authorized reviewer approves or rejects it; corrections retain the original claim. Field cash remains assigned to its collector until a separate handover reconciles it with the company treasury.
 
-## 💡 Impact & Results
-* **Operational Efficiency:** Reduced field workload by approximately **70%** through automated ingestion.
-* **Data Accuracy:** Eliminated manual entry inconsistencies via OCR validation.
-* **Resilience:** Maintained 100% operational uptime during network blackouts using the offline-first architecture.
+**Accounting and financial traceability.** The implementation includes a chart of accounts, balanced journal-entry validation, expenses, reversals, deposits, credits and account statements. Journal entries are connected to business operations rather than presented as an unrelated reporting feature. These mechanisms are implementation evidence, not an external financial audit.
 
----
+**Shared rules across multiple clients.** The subscriber portal and Kotlin app use corresponding callable operations and durable custom-token authentication. Server billing is authoritative; client estimates duplicate selected calculations for responsiveness. Existing parity tests compare web calculations with the server's rules.
 
-### 👤 Author
-**Mohammed AbuSaada**
-* [GitHub Profile](https://github.com/mohammedabusaada)
-* [LinkedIn Profile](https://www.linkedin.com/in/mohammedabusaada/)
+## Additional capabilities
 
----
-*© 2026 PowerLink Project. All Rights Reserved.*
+- Regions, streets and distribution panels; scoped staff assignments and permissions.
+- Metered billing and implemented ampere-subscription billing, with cycle-specific terms.
+- Maintenance requests with threaded conversations and status changes.
+- Meter replacement, disconnection/reconnection records and panel-loss reporting.
+- Invoice campaigns, app notifications, notification history and configured SMS delivery.
+- Tenant-specific currency, phone and terminology settings; configuration support does not imply active customers in every supported market.
+- Excel onboarding, import verification, JSON/Excel exports, subscription capacity management and account-deletion workflows.
+
+## Screenshots
+
+Existing Arabic administration captures, documented by the source project as test-tenant images. Displayed totals are demonstration data, not customer or performance measurements. These captures illustrate the recorded version, not a guarantee of the current deployed layout.
+
+**Company operations dashboard** — cycle progress, financial summaries and operational navigation.
+
+![Company web dashboard with demonstration cycle and account summaries](screenshots/dashboard-demo.webp)
+
+**Billing-cycle management** — pricing terms and a preview before applying a change.
+
+![Web billing-cycle settings with a pricing-change preview action](screenshots/cycle_management-demo.webp)
+
+Fresh, privacy-reviewed captures of the accounting books, subscriber portal and both Android apps would make this showcase more representative. Older Android images are excluded from this README because their data provenance is unconfirmed. [Screenshot review and publication actions.](PORTFOLIO_REVIEW.md#screenshot-review)
+
+## Real-world use and ownership
+
+**Mohammed AbuSaada — founder of UtiliSys and independent developer and maintainer of PowerLink.** UtiliSys is the umbrella brand; PowerLink is its current and only product. This description does not imply a separately registered company or an engineering team beyond the developer described here.
+
+- One operational electricity distributor, serving approximately 500 subscribers.
+- Demonstrations to six prospective companies; two participated in extended requirements, improvement and training discussions. These are not six active customers.
+- Continued development, maintenance, user support and requirements collaboration.
+
+Usage figures are developer-reported. No quantified accuracy, workload reduction, uptime, losslessness or large-scale deployment benchmark is claimed.
+
+## Verification and status
+
+The case study is based on the available local source across the web applications, both Android applications and backend. On 2026-11-29, six selected existing Node test files passed **102 tests** covering accounting rules, billing, locale handling, cycle statements and web/server calculation parity. This is a limited verification result, not a full-system test or coverage percentage.
+
+Checked-in implementation, historical documentation and deployed software can differ. Integrated payment-provider processing remains a documented design rather than a claimed released capability; current electronic-payment handling is submission and review of evidence. [Architecture details, boundaries and remaining verification.](ARCHITECTURE.md)
+
+© 2026 Mohammed AbuSaada. Production application source is not included in this showcase.
