@@ -78,17 +78,31 @@ This diagram summarizes responsibilities. Clients also use Authentication and au
 
 ## Screenshots
 
-Existing Arabic administration captures, documented by the source project as test-tenant images. Displayed totals are demonstration data, not customer or performance measurements. These captures illustrate the recorded version, not a guarantee of the current deployed layout.
+The Arabic interfaces below use intentionally fabricated demonstration data, as confirmed by the developer. Names, contact details, readings and financial figures are examples, not real customer records or performance measurements. Select an image to view it at full resolution.
 
-**Company operations dashboard** — cycle progress, financial summaries and operational navigation.
+### Company web dashboard
 
-![Company web dashboard with demonstration cycle and account summaries](screenshots/dashboard-demo.webp)
+**Operations overview** — reading progress, cycle revenue and account summaries.
 
-**Billing-cycle management** — pricing terms and a preview before applying a change.
+![Company web dashboard with demonstration operational and financial summaries](screenshots/dashboard-demo.webp)
 
-![Web billing-cycle settings with a pricing-change preview action](screenshots/cycle_management-demo.webp)
+**Billing-cycle management** — pricing terms and a preview of proposed changes.
 
-Fresh, privacy-reviewed captures of the accounting books, subscriber portal and both Android apps would make this showcase more representative. Older Android images are excluded from this README because their data provenance is unconfirmed. [Screenshot review and publication actions.](PORTFOLIO_REVIEW.md#screenshot-review)
+![Company web billing-cycle settings and pricing-change preview](screenshots/cycle_management-demo.webp)
+
+### Employee Android application
+
+| Field round — find subscribers by area, street or meter. | Meter reading — review the photograph and confirm the reading. |
+| --- | --- |
+| [<img src="screenshots/employee-field-round-demo.png" alt="Employee app field round with subscriber search and demonstration balances" width="300">](screenshots/employee-field-round-demo.png) | [<img src="screenshots/employee-meter-reading-demo.png" alt="Employee app meter photograph and editable reading confirmation" width="300">](screenshots/employee-meter-reading-demo.png) |
+
+### Subscriber Android application — Bawabati
+
+| Account overview — balance, latest reading and invoice history. | Invoice details — readings, consumption, amount and meter photograph. |
+| --- | --- |
+| [<img src="screenshots/bawabati-account-demo.png" alt="Bawabati account overview with demonstration balance and invoice history" width="300">](screenshots/bawabati-account-demo.png) | [<img src="screenshots/bawabati-invoice-demo.png" alt="Bawabati invoice details with readings and supporting meter photograph" width="300">](screenshots/bawabati-invoice-demo.png) |
+
+These captures come from the existing UtiliSys website assets. Android panels are extracted without resizing or altering the interface; layouts reflect the captured versions. [Screenshot provenance and selection notes.](PORTFOLIO_REVIEW.md#screenshot-review)
 
 ## Real-world use and ownership
 
