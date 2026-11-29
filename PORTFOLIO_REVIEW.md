@@ -25,22 +25,35 @@ Source paths below are relative to the separate private `PowerLink_System` check
 
 ## Screenshot review
 
-All six original JPEG paths existed and decoded locally. Their main problems were privacy, outdated presentation and unsupported captions, not missing files.
+On 2026-11-29, the developer confirmed that the previously discussed screenshots contain intentionally fabricated demonstration data, not real customer records. This supersedes the earlier unconfirmed-provenance concerns and recommendation to remove those images. Realistic-looking names, numbers and balances alone are not a reason to exclude or delete them. All eight pre-existing screenshot files remain unchanged.
 
-| Existing file | Concern |
+The README now presents two screens for each of the three principal applications, using existing UtiliSys website assets under `PowerLinkRoot/public/assets/img/` in the separate system checkout:
+
+| Portfolio file | Source / selection |
 | --- | --- |
-| `screenshots/dashboard.jpeg` | Financial totals with unconfirmed provenance |
-| `screenshots/analytics.jpeg` | Dated revenue, expense and profit figures with unconfirmed provenance |
-| `screenshots/financial_settlement.jpeg` | Operational fuel and pricing values; older workflow |
-| `screenshots/ocr_scanner.jpeg` | Subscriber identity, readable QR code and meter/financial information |
-| `screenshots/subscribers_list.jpeg` | Names and telephone numbers |
-| `screenshots/risk_management.jpeg` | Names and individual balances; not evidence of predictive risk scoring |
+| `screenshots/dashboard-demo.webp` | Existing byte-identical copy of `dashboard.webp`; company operations overview |
+| `screenshots/cycle_management-demo.webp` | Existing byte-identical copy of `cycle_management.webp`; cycle pricing and preview |
+| `screenshots/employee-field-round-demo.png` | `apps-employee.webp`; third phone panel, field round |
+| `screenshots/employee-meter-reading-demo.png` | `apps-employee.webp`; fourth phone panel, meter photograph and reading confirmation |
+| `screenshots/bawabati-account-demo.png` | `apps-subscriber.webp`; first phone panel, account overview |
+| `screenshots/bawabati-invoice-demo.png` | `apps-subscriber.webp`; second phone panel, invoice details and meter evidence |
 
-The README now uses two unmodified existing WebP captures from the website's assets: `dashboard-demo.webp` and `cycle_management-demo.webp`. Both were visually reviewed; neither shows subscriber names, phone numbers, bank details or authentication tokens. Their source documentation (`PowerLinkRoot/SCREENSHOT_REFRESH.md`) identifies test-tenant provenance. The README labels the visible totals as demonstration data.
+The four Android panels retain the full phone frames and their original pixels, with surrounding montage background cropped away. They are saved as lossless PNGs, with no resampling, recompression loss, redaction or interface alteration. Each is 380 x 795 pixels. README display widths preserve their aspect ratios and link to the full-resolution files. Both source montages are 1684 x 902 pixels. Existing source and portfolio images were not modified.
 
-**Before sharing:** remove or safely replace the six original JPEGs after your review. They remain in the working tree; removing an embed does not remove a file from a public repository or its history. If these were published with real data, assess the existing exposure and handle any history cleanup yourself. No destructive cleanup or Git operation was performed here.
+The website markup and screenshot-refresh notes identify these assets as product captures. The selected employee workflows are also present in `activity_field_tour.xml` and `dialog_quick_reading.xml`; the subscriber overview and invoice detail are present in `ui/Screens.kt`. This supports their relevance but does not certify pixel-for-pixel parity with the current deployed apps. No new capture or live application session was performed.
 
-For replacement Android captures, use a synthetic dataset and remove personal names, phone numbers, meter/QR identifiers, balances and photographic background identifiers. Do not assume that blurring text also makes a QR code unreadable.
+### Retained images excluded from the README
+
+- `screenshots/dashboard.jpeg`
+- `screenshots/analytics.jpeg`
+- `screenshots/financial_settlement.jpeg`
+- `screenshots/ocr_scanner.jpeg`
+- `screenshots/subscribers_list.jpeg`
+- `screenshots/risk_management.jpeg`
+
+These six original JPEGs are retained. The gallery favors the website's selected assets for consistent presentation and balanced coverage of all three applications, not because the demonstration fields are private customer data. Their filenames do not establish additional features such as predictive risk scoring.
+
+Other website captures (`payments.webp`, `expenses.webp`, `panel_loss.webp`) and the remaining Android montage panels are omitted to keep the gallery to two screens per application. No screenshots were deleted.
 
 ## Recommended GitHub settings (apply manually)
 
@@ -54,7 +67,7 @@ Pin this repository on the developer profile. A suitable profile line is: “Fou
 
 ## Sharing readiness
 
-The rewritten case study is suitable in tone and scope for junior software, backend and Android applications. Resolve the original screenshot exposure before sharing the repository. The production implementation was inspected selectively, not exhaustively audited or rebuilt, and GitHub rendering still requires a manual preview after your chosen publication workflow.
+The rewritten case study is suitable in tone and scope for junior software, backend and Android applications. The developer has confirmed the screenshot data is fabricated for demonstration. The production implementation was inspected selectively, not exhaustively audited or rebuilt, and GitHub rendering still requires a manual preview after your chosen publication workflow.
 
 ## Deeper review results
 
